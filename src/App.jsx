@@ -227,15 +227,15 @@ const SECTIONS_DATA = [
   {num:"1",title:"Personal Details",pill:"Header",
    what:"Name (as the main heading), phone number, professional email, town/city, LinkedIn or portfolio URL if relevant.",
    howTo:"Keep it clean and simple. Your name should be the largest text on the page. Do not include date of birth, photo, nationality or marital status — none of these are required and some can introduce unconscious bias.",
-   tip:"Use a professional email — firstname.lastname@email.com. Anything else immediately undermines your credibility.",
+   tip:"Use a professional email — firstname.lastname@email.com. Never use a nickname, pet name or casual username. joe.smith@gmail.com is professional. joeyboy99@hotmail.com is not. Recruiters notice and it creates an immediate negative impression.",
    weak:null,strong:null},
-  {num:"2",title:"Personal Profile",pill:"Summary",
+  {num:"2",title:"Profile",pill:"Summary",
    what:"3–4 sentences (100–150 words) at the very top of your CV that answer: Who are you? What do you offer? What do you want?",
    howTo:"Write it last — after you have drafted everything else, you will know what to highlight. Use active language. Mirror specific words from the job advert. Avoid clichés like 'hardworking', 'team player' or 'good communicator' unless you immediately evidence them.\n\nStructure: [Who you are + your strongest relevant quality] + [specific evidence] + [what you want from this role or employer].",
    tip:"This is the first thing a recruiter reads. If it is generic, they will skim the rest. If it is specific and evidenced, they will read carefully.",
    weak:"I am a hardworking and motivated individual looking for an apprenticeship. I am a good team player and I enjoy learning new things. I believe I would be a great addition to your team.",
    strong:"Ambitious 17-year-old with a genuine passion for engineering, developed through two years of robotics club and a STEM summer school at Glasgow Caledonian University. Achieved A grades in National 5 Maths and Physics and have a basic understanding of CAD software through self-directed learning. Looking to apply my analytical approach and enthusiasm for problem-solving in a structured engineering apprenticeship with a company that invests in developing its people."},
-  {num:"3",title:"Key Skills",pill:"Skills",
+  {num:"3",title:"Skills",pill:"Skills",
    what:"6–8 bullet points of skills directly relevant to the specific role — a mix of technical and soft skills.",
    howTo:"Start each bullet with the skill name, then give context or evidence in a short phrase.\n\nSource your skills from: the job advert, your education, hobbies, work experience, and voluntary roles.\n\nInclude both hard skills (software, tools, technical knowledge) and soft skills (communication, organisation, reliability).",
    tip:"This section is often scanned by ATS before a human reads it. Use exact phrases from the job description. If the advert says 'excellent customer service skills', use that exact phrase.",
@@ -665,7 +665,7 @@ function ExamplesModule(){
         <Pill label={ex.sector} color={TEAL}/>
       </div>
       <div style={{background:WHITE,border:"1px solid #E2E8F0",borderRadius:12,padding:"20px 16px",marginBottom:12,boxShadow:"0 1px 4px rgba(0,0,0,0.04)"}}>
-        <pre style={{color:"#333",fontSize:12,lineHeight:1.8,margin:0,whiteSpace:"pre-wrap",fontFamily:"'Courier New', monospace"}}>{ex.cv}</pre>
+        <pre style={{color:"#1E293B",fontSize:13,lineHeight:1.9,margin:0,whiteSpace:"pre-wrap",fontFamily:"'Georgia', 'Times New Roman', serif",letterSpacing:"0.01em"}}>{ex.cv}</pre>
       </div>
       <button onClick={copyCV} style={{width:"100%",padding:12,background:copied?GREEN:TEAL,border:"none",color:WHITE,borderRadius:8,fontWeight:700,cursor:"pointer",fontFamily:"inherit",fontSize:14,textTransform:"uppercase",letterSpacing:0.5}}>
         {copied?"✓ Copied to clipboard":"Copy this CV"}
@@ -679,8 +679,8 @@ const BUILDER_SECTIONS = [
   {id:"profile",label:"Personal Profile",icon:"👤",
    prompt:"Write 3–4 sentences (100–150 words):\n1. Who are you? (age, relevant background, strongest quality)\n2. What specific experience or skill shows you mean it?\n3. What do you want from this specific role or employer?",
    questions:["What is the job title and employer you are applying to?","What is your single strongest relevant quality or achievement?","What specific course, project or experience shows genuine interest in this field?"],
-   tips:["Tailor to every employer — name them specifically","Mirror language from the job advert","Avoid: hardworking, team player, quick learner — unless evidenced immediately","Length: 100–150 words maximum"]},
-  {id:"skills",label:"Key Skills",icon:"⚡",
+   tips:["Tailor to every employer — name them specifically","Mirror language from the job advert","Avoid: hardworking, team player, quick learner — unless evidenced immediately","Length: 100–150 words maximum","Your CV must never exceed 2 pages — if it does, cut ruthlessly"]},
+  {id:"skills",label:"Skills",icon:"⚡",
    prompt:"List 6–8 skills. For each, add a short evidence phrase — not just the word.\n\nFormat: Skill name: brief evidence in one sentence.",
    questions:["What are the 3 skills most mentioned in the job advert?","What technical skills do you have (software, tools, qualifications)?","What soft skills can you evidence from real experience?"],
    tips:["Use exact phrases from the job description for ATS","Include both technical and soft skills","Every skill should be evidenced somewhere in your CV","Put the most job-relevant skills first"]},
@@ -717,6 +717,8 @@ function BuilderModule(){
   return (
     <div>
       <PageHeader icon="✍️" title="Section Builder" subtitle="Draft each section with guided prompts. Work through them in order, then paste everything into AI Review."/>
+      <InfoBox text="Your CV must never exceed 2 pages. If it does, cut ruthlessly — remove older, less relevant experience and shorten descriptions. A concise 2-page CV demonstrates better judgement than a padded 3-page one." type="warning"/>
+      <InfoBox text="Contact email: always use a professional version — firstname.lastname@email.com or similar. Never use a nickname, pet name or casual username. Recruiters notice and it creates an immediate negative impression." type="tip"/>
       <Card style={{background:"#EFF6FF",borderLeft:`4px solid ${TEAL}`,marginBottom:16}}>
         <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:6}}>
           <p style={{color:"#1A5276",fontWeight:700,fontSize:12,margin:0,textTransform:"uppercase",letterSpacing:0.5}}>Progress</p>
@@ -798,7 +800,7 @@ function ReviewModule(){
     setLoading(true);
     try{
       const res = await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
-        model:"claude-sonnet-4-5-20250929",
+        model:"claude-sonnet-4-20250514",
         max_tokens:1000,
         system:`You are the TASS CV Coach — a direct, expert careers coach helping young people (16–29) in Scotland write and improve CVs for Modern Apprenticeship applications.
 
@@ -833,10 +835,10 @@ Keep responses mobile-friendly. Use short paragraphs and bullet points. Be direc
         messages:newMsgs.map(m=>({role:m.role,content:m.content}))
       })});
       const data = await res.json();
-      const reply = data.content?.[0]?.text || `Error: ${error.message || "Connection issue — please try again."}`;
+      const reply = data.content?.[0]?.text || "Connection issue — please try again.";
       setMessages([...newMsgs,{role:"assistant",content:reply}]);
     }catch{
-      setMessages([...newMsgs,{role:"assistant",content:`Error: ${error.message || "Connection issue — please try again."}`}]);
+      setMessages([...newMsgs,{role:"assistant",content:"Connection issue — please try again."}]);
     }
     setLoading(false);
   }
